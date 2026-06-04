@@ -1,0 +1,1788 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Lab - Production Agentic Systems</title>
+  <meta name="description" content="AI Lab designs, builds, and hardens production AI agents for high-value operational workflows.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #05070d;
+      --bg-soft: #090d17;
+      --panel: rgba(13, 18, 31, .78);
+      --panel-strong: #101827;
+      --line: rgba(222, 235, 255, .12);
+      --line-strong: rgba(128, 218, 255, .28);
+      --text: #f5f8ff;
+      --muted: #a9b5c9;
+      --quiet: #6f7b90;
+      --cyan: #67e8f9;
+      --blue: #8b9cff;
+      --violet: #b692ff;
+      --amber: #ffb86b;
+      --green: #72f0b5;
+      --shadow: 0 28px 90px rgba(0, 0, 0, .42);
+      --radius: 8px;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(103, 232, 249, .18), transparent 34rem),
+        radial-gradient(circle at 86% 0%, rgba(182, 146, 255, .16), transparent 32rem),
+        linear-gradient(180deg, #05070d 0%, #070a12 48%, #05070d 100%);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.58) 42%, transparent 92%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(120deg, transparent, rgba(103, 232, 249, .045), transparent);
+      opacity: .8;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; border: 0; }
+    ::selection { background: rgba(103, 232, 249, .32); }
+
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 999;
+      transform: translateY(-140%);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .skip-link:focus { transform: none; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+
+    .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+    .section { padding: clamp(72px, 9vw, 132px) 0; position: relative; }
+    .section.compact { padding: clamp(56px, 7vw, 96px) 0; }
+    .divider { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(255,255,255,.018); }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 22px var(--cyan);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      max-width: 11ch;
+      margin-top: 20px;
+      font-size: clamp(52px, 9vw, 118px);
+      line-height: .88;
+      letter-spacing: -.06em;
+      text-wrap: balance;
+    }
+
+    h2 {
+      font-size: clamp(34px, 5vw, 66px);
+      line-height: .98;
+      letter-spacing: -.045em;
+      text-wrap: balance;
+    }
+
+    h3 {
+      font-size: clamp(20px, 2.1vw, 28px);
+      line-height: 1.1;
+      letter-spacing: -.028em;
+    }
+
+    .lead {
+      max-width: 62ch;
+      color: var(--muted);
+      font-size: clamp(17px, 1.55vw, 20px);
+      line-height: 1.7;
+      text-wrap: pretty;
+    }
+
+    .text-cyan { color: var(--cyan); }
+    .text-amber { color: var(--amber); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 20px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-weight: 800;
+      letter-spacing: -.01em;
+      transition: transform .25s var(--ease), border-color .25s, background .25s, color .25s, box-shadow .25s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn.primary {
+      color: #071018;
+      background: linear-gradient(135deg, var(--cyan), var(--amber));
+      box-shadow: 0 16px 48px rgba(103, 232, 249, .18);
+    }
+
+    .btn.secondary {
+      color: var(--text);
+      border-color: var(--line);
+      background: rgba(255,255,255,.035);
+    }
+
+    .btn.secondary:hover { border-color: var(--line-strong); background: rgba(103, 232, 249, .075); }
+    .btn.full { width: 100%; }
+
+    .site-header {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 50;
+      transition: background .25s, border-color .25s, transform .25s;
+      border-bottom: 1px solid transparent;
+    }
+
+    .site-header.is-scrolled {
+      background: rgba(5, 7, 13, .78);
+      border-bottom-color: var(--line);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      letter-spacing: -.02em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(103,232,249,.95), rgba(182,146,255,.82));
+      color: #08101a;
+      box-shadow: 0 0 38px rgba(103,232,249,.28);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 3px; }
+    .nav-links a {
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: color .2s, background .2s;
+    }
+
+    .nav-links a:hover { color: var(--text); background: rgba(255,255,255,.055); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .menu-toggle {
+      display: none;
+      width: 46px;
+      height: 46px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: rgba(255,255,255,.035);
+    }
+
+    .menu-toggle span,
+    .menu-toggle::before,
+    .menu-toggle::after {
+      content: "";
+      display: block;
+      width: 18px;
+      height: 2px;
+      margin: 4px auto;
+      background: currentColor;
+      border-radius: 2px;
+    }
+
+    .mobile-panel {
+      display: none;
+      position: fixed;
+      inset: 78px 20px auto;
+      z-index: 49;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(9, 13, 23, .96);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .mobile-panel a { display: block; padding: 14px; color: var(--muted); font-weight: 800; border-radius: 6px; }
+    .mobile-panel a:hover { background: rgba(255,255,255,.055); color: var(--text); }
+
+    .hero {
+      min-height: 100svh;
+      padding: clamp(128px, 17vh, 190px) 0 54px;
+      display: grid;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(360px, .78fr);
+      gap: clamp(36px, 6vw, 84px);
+      align-items: center;
+    }
+
+    .hero-copy .lead { margin-top: 24px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .hero-proof {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+      color: var(--quiet);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .proof-pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 11px;
+      background: rgba(255,255,255,.035);
+    }
+
+    .mission-control {
+      position: relative;
+      min-height: 540px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)),
+        radial-gradient(circle at 15% 12%, rgba(103,232,249,.18), transparent 18rem),
+        radial-gradient(circle at 85% 80%, rgba(255,184,107,.13), transparent 19rem),
+        #070b14;
+      box-shadow: var(--shadow);
+    }
+
+    .mission-control::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 72%);
+    }
+
+    .terminal-bar {
+      position: relative;
+      z-index: 1;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--quiet);
+      font-family: var(--mono);
+      font-size: 12px;
+      background: rgba(5,7,13,.72);
+    }
+
+    .window-dots { display: flex; gap: 6px; }
+    .window-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--quiet); opacity: .75; }
+    .window-dots i:nth-child(1) { background: #ff6f61; }
+    .window-dots i:nth-child(2) { background: #ffb86b; }
+    .window-dots i:nth-child(3) { background: #72f0b5; }
+
+    .orbit {
+      position: absolute;
+      z-index: 1;
+      inset: 92px 58px 96px;
+      border: 1px solid rgba(103,232,249,.25);
+      border-radius: 50%;
+      animation: rotate 24s linear infinite;
+    }
+
+    .orbit.two { inset: 132px 100px 132px; border-color: rgba(182,146,255,.22); animation-duration: 32s; animation-direction: reverse; }
+    .orbit::after {
+      content: "";
+      position: absolute;
+      top: 20%;
+      right: 7%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 30px var(--cyan);
+    }
+
+    @keyframes rotate { to { transform: rotate(1turn); } }
+
+    .core {
+      position: absolute;
+      z-index: 2;
+      inset: 50%;
+      width: 158px;
+      height: 158px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle, rgba(245,248,255,.95) 0 2px, transparent 3px),
+        radial-gradient(circle, rgba(103,232,249,.95), rgba(139,156,255,.54) 45%, rgba(10,15,27,.45) 68%);
+      box-shadow: 0 0 76px rgba(103,232,249,.42);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 900;
+      color: #061018;
+    }
+
+    .signal-card {
+      position: absolute;
+      z-index: 3;
+      width: min(240px, 48%);
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(9, 13, 23, .82);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 16px 56px rgba(0,0,0,.28);
+    }
+
+    .signal-card b { display: block; font-size: 15px; margin-bottom: 6px; }
+    .signal-card span { color: var(--muted); font-size: 13px; }
+    .signal-card.one { left: 22px; top: 78px; }
+    .signal-card.two { right: 22px; top: 178px; }
+    .signal-card.three { left: 34px; bottom: 40px; }
+    .signal-card.four { right: 28px; bottom: 52px; }
+
+    .meter { height: 6px; margin-top: 12px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .meter i { display: block; height: 100%; width: var(--w); background: linear-gradient(90deg, var(--cyan), var(--amber)); border-radius: inherit; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: clamp(36px, 5vw, 64px);
+    }
+
+    .stat {
+      min-height: 136px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+    }
+
+    .stat strong { display: block; font-size: clamp(32px, 4vw, 52px); line-height: 1; letter-spacing: -.045em; }
+    .stat span { display: block; margin-top: 12px; color: var(--quiet); font-family: var(--mono); font-size: 12px; }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(280px, .46fr);
+      gap: 30px;
+      align-items: end;
+      margin-bottom: 38px;
+    }
+
+    .section-head h2 { margin-top: 16px; }
+    .section-head .lead { align-self: end; }
+
+    .logo-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 44px;
+    }
+
+    .logo {
+      min-height: 78px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--quiet);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,.026);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      position: relative;
+      min-height: 272px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.058), rgba(255,255,255,.018));
+      overflow: hidden;
+      transition: transform .3s var(--ease), border-color .3s, background .3s;
+    }
+
+    .card:hover { transform: translateY(-4px); border-color: var(--line-strong); background: linear-gradient(180deg, rgba(103,232,249,.08), rgba(255,255,255,.018)); }
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: auto -20% -45% 15%;
+      height: 150px;
+      background: radial-gradient(circle, rgba(103,232,249,.18), transparent 66%);
+      pointer-events: none;
+    }
+
+    .card-index { color: var(--cyan); font-family: var(--mono); font-size: 12px; font-weight: 800; }
+    .card h3 { margin-top: 20px; }
+    .card p { margin-top: 12px; color: var(--muted); }
+    .card ul { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--quiet); font-size: 14px; }
+    .card li::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 9px; border-radius: 50%; background: var(--cyan); vertical-align: 1px; }
+
+    .process {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .process-visual {
+      min-height: 520px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(5,7,13,.05), rgba(5,7,13,.75)),
+        url("https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1400&q=72") center/cover;
+      position: relative;
+    }
+
+    .process-visual::after {
+      content: "traces / evals / actions";
+      position: absolute;
+      left: 20px;
+      bottom: 20px;
+      color: rgba(245,248,255,.72);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .steps { display: grid; gap: 12px; }
+    .step {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .step span { color: var(--cyan); font-family: var(--mono); font-size: 12px; font-weight: 900; }
+    .step h3 { margin-top: 10px; font-size: 22px; }
+    .step p { margin-top: 8px; color: var(--muted); }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .case {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--panel);
+      transition: transform .3s var(--ease), border-color .3s;
+    }
+
+    .case:hover { transform: translateY(-4px); border-color: var(--line-strong); }
+    .case-media {
+      min-height: 190px;
+      background: var(--panel-strong);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .case-media img {
+      width: 100%;
+      height: 100%;
+      min-height: 190px;
+      object-fit: cover;
+      filter: saturate(.82) brightness(.68);
+    }
+
+    .case-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(5,7,13,.82), transparent 60%);
+    }
+
+    .case-body { padding: 22px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tag { color: var(--cyan); border: 1px solid rgba(103,232,249,.22); border-radius: 999px; padding: 6px 9px; font-family: var(--mono); font-size: 11px; }
+    .case p { margin-top: 10px; color: var(--muted); }
+    .impact {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .impact b { color: var(--amber); font-size: 34px; line-height: 1; letter-spacing: -.04em; }
+    .impact span { color: var(--quiet); font-family: var(--mono); font-size: 12px; }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .price-card {
+      position: relative;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .price-card.featured {
+      border-color: rgba(103,232,249,.45);
+      background: linear-gradient(180deg, rgba(103,232,249,.095), rgba(255,255,255,.02));
+      box-shadow: 0 26px 80px rgba(103,232,249,.09);
+    }
+
+    .flag {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      color: #061018;
+      background: var(--cyan);
+      border-radius: 999px;
+      padding: 6px 9px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .price-card p { margin-top: 10px; color: var(--muted); min-height: 4.7em; }
+    .price { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .price strong { display: block; font-size: 40px; line-height: 1; letter-spacing: -.045em; }
+    .price span { display: block; margin-top: 8px; color: var(--quiet); font-family: var(--mono); font-size: 12px; }
+    .price-card .btn { margin-top: 22px; }
+    .price-card ul { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; color: var(--muted); }
+    .price-card li::before { content: "+"; color: var(--cyan); margin-right: 9px; font-weight: 900; }
+
+    .about-band {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: clamp(28px, 5vw, 72px);
+      align-items: center;
+    }
+
+    .about-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--panel);
+    }
+
+    .about-panel img { width: 100%; height: 360px; object-fit: cover; filter: saturate(.85) brightness(.75); }
+    .about-panel .caption { padding: 18px; color: var(--quiet); font-family: var(--mono); font-size: 12px; }
+    .principles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 28px; }
+    .principle { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(255,255,255,.026); }
+    .principle b { display: block; }
+    .principle span { display: block; margin-top: 7px; color: var(--muted); font-size: 14px; }
+
+    .faq {
+      max-width: 860px;
+      margin: 0 auto;
+      border-top: 1px solid var(--line);
+    }
+
+    .faq details { border-bottom: 1px solid var(--line); }
+    .faq summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 22px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      font-size: 20px;
+      font-weight: 850;
+      letter-spacing: -.025em;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; color: var(--cyan); font-family: var(--mono); }
+    .faq details[open] summary::after { content: "-"; }
+    .faq p { padding: 0 0 22px; color: var(--muted); max-width: 68ch; }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: .88fr 1.12fr;
+      gap: clamp(28px, 5vw, 70px);
+      align-items: start;
+    }
+
+    .contact-card, .form {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 22px 70px rgba(0,0,0,.22);
+    }
+
+    .contact-card { padding: 24px; }
+    .contact-card .lead { margin-top: 18px; }
+    .contact-list { margin-top: 28px; border-top: 1px solid var(--line); }
+    .contact-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .contact-row span:first-child { color: var(--quiet); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+
+    .form { padding: 24px; display: grid; gap: 16px; }
+    .field { display: grid; gap: 8px; }
+    .field label { color: var(--muted); font-weight: 800; font-size: 14px; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      color: var(--text);
+      background: rgba(5,7,13,.68);
+      padding: 13px 14px;
+      outline: 0;
+      transition: border-color .2s, background .2s;
+    }
+    .field textarea { min-height: 118px; resize: vertical; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--cyan); background: rgba(5,7,13,.92); }
+    .field small { display: none; color: var(--amber); }
+    .field.invalid small { display: block; }
+    .field.invalid input, .field.invalid textarea { border-color: var(--amber); }
+
+    .success {
+      display: none;
+      padding: 24px;
+      border: 1px solid rgba(114,240,181,.34);
+      border-radius: var(--radius);
+      background: rgba(114,240,181,.08);
+      color: var(--green);
+      font-weight: 850;
+    }
+
+    .zaha-chat {
+      position: fixed;
+      right: clamp(14px, 2.6vw, 28px);
+      bottom: clamp(14px, 2.6vw, 28px);
+      z-index: 80;
+      font-family: var(--font);
+    }
+
+    .zaha-panel {
+      position: absolute;
+      right: 0;
+      bottom: 76px;
+      width: min(410px, calc(100vw - 28px));
+      height: min(620px, calc(100svh - 110px));
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      overflow: hidden;
+      border: 1px solid rgba(222, 235, 255, .16);
+      border-radius: 14px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.035)),
+        rgba(8, 12, 22, .9);
+      box-shadow: 0 30px 90px rgba(0,0,0,.46);
+      backdrop-filter: blur(22px);
+      transform: translateY(16px) scale(.97);
+      transform-origin: bottom right;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .28s var(--ease), transform .28s var(--ease);
+    }
+
+    .zaha-chat.is-open .zaha-panel {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .zaha-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(103,232,249,.2), transparent 15rem),
+        radial-gradient(circle at 100% 20%, rgba(255,184,107,.14), transparent 13rem);
+      opacity: .9;
+    }
+
+    .zaha-head,
+    .zaha-messages,
+    .zaha-quick,
+    .zaha-form {
+      position: relative;
+      z-index: 1;
+    }
+
+    .zaha-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(5,7,13,.36);
+    }
+
+    .zaha-id {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      gap: 12px;
+    }
+
+    .zaha-avatar {
+      width: 42px;
+      height: 42px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: #061018;
+      background: linear-gradient(135deg, var(--cyan), var(--violet) 56%, var(--amber));
+      box-shadow: 0 0 36px rgba(103,232,249,.28);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .zaha-id strong {
+      display: block;
+      line-height: 1.1;
+      font-size: 15px;
+      letter-spacing: -.015em;
+    }
+
+    .zaha-id span {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .zaha-id span::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 16px var(--green);
+    }
+
+    .zaha-close {
+      width: 36px;
+      height: 36px;
+      flex: none;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--muted);
+      background: rgba(255,255,255,.035);
+      transition: color .2s, border-color .2s, background .2s;
+    }
+
+    .zaha-close:hover {
+      color: var(--text);
+      border-color: var(--line-strong);
+      background: rgba(103,232,249,.075);
+    }
+
+    .zaha-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(103,232,249,.35) transparent;
+    }
+
+    .zaha-msg {
+      max-width: 86%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      animation: zahaMsg .22s var(--ease);
+      overflow-wrap: anywhere;
+    }
+
+    @keyframes zahaMsg {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .zaha-msg.bot {
+      align-self: flex-start;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-bottom-left-radius: 5px;
+      background: rgba(255,255,255,.055);
+    }
+
+    .zaha-msg.user {
+      align-self: flex-end;
+      color: #061018;
+      border-bottom-right-radius: 5px;
+      background: linear-gradient(135deg, var(--cyan), var(--amber));
+      font-weight: 760;
+    }
+
+    .zaha-msg.is-rtl {
+      direction: rtl;
+      text-align: right;
+      font-family: Tahoma, Arial, var(--font);
+    }
+
+    .zaha-typing {
+      width: max-content;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 13px 14px;
+    }
+
+    .zaha-typing i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      opacity: .35;
+      animation: zahaTyping 1s infinite ease-in-out;
+    }
+
+    .zaha-typing i:nth-child(2) { animation-delay: .14s; }
+    .zaha-typing i:nth-child(3) { animation-delay: .28s; }
+
+    @keyframes zahaTyping {
+      0%, 70%, 100% { transform: translateY(0); opacity: .35; }
+      35% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .zaha-quick {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 16px 12px;
+    }
+
+    .zaha-chip {
+      flex: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255,255,255,.04);
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      transition: color .2s, border-color .2s, background .2s;
+    }
+
+    .zaha-chip:hover {
+      color: var(--text);
+      border-color: var(--line-strong);
+      background: rgba(103,232,249,.08);
+    }
+
+    .zaha-form {
+      display: flex;
+      gap: 9px;
+      padding: 13px;
+      border-top: 1px solid var(--line);
+      background: rgba(5,7,13,.52);
+    }
+
+    .zaha-input {
+      min-width: 0;
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--text);
+      background: rgba(5,7,13,.76);
+      padding: 12px 15px;
+      outline: 0;
+    }
+
+    .zaha-input:focus { border-color: var(--cyan); }
+
+    .zaha-send {
+      width: 45px;
+      height: 45px;
+      flex: none;
+      border-radius: 50%;
+      color: #061018;
+      background: linear-gradient(135deg, var(--cyan), var(--amber));
+      font-size: 18px;
+      font-weight: 900;
+      transition: transform .2s var(--ease);
+    }
+
+    .zaha-send:hover { transform: translateY(-1px) scale(1.03); }
+
+    .zaha-fab {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      color: #061018;
+      background: linear-gradient(135deg, var(--cyan), var(--violet) 52%, var(--amber));
+      box-shadow: 0 20px 58px rgba(103,232,249,.22);
+      transition: transform .25s var(--ease), box-shadow .25s;
+    }
+
+    .zaha-fab:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 24px 70px rgba(103,232,249,.3);
+    }
+
+    .zaha-fab::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 24px;
+      border: 1px solid rgba(103,232,249,.2);
+      animation: zahaPulse 2.8s var(--ease) infinite;
+    }
+
+    @keyframes zahaPulse {
+      0% { transform: scale(.9); opacity: .75; }
+      70%, 100% { transform: scale(1.18); opacity: 0; }
+    }
+
+    .zaha-fab svg {
+      position: relative;
+      z-index: 1;
+      width: 29px;
+      height: 29px;
+    }
+
+    .zaha-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--bg);
+      border-radius: 999px;
+      color: #061018;
+      background: var(--amber);
+      font-size: 11px;
+      font-weight: 900;
+      z-index: 2;
+    }
+
+    .footer {
+      padding: 54px 0 30px;
+      border-top: 1px solid var(--line);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.3fr .7fr .7fr;
+      gap: 36px;
+      align-items: start;
+    }
+    .footer h2 { max-width: 9ch; }
+    .footer-col b { display: block; margin-bottom: 12px; color: var(--quiet); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    .footer-col a { display: block; padding: 5px 0; color: var(--muted); }
+    .footer-col a:hover { color: var(--text); }
+    .footer-base {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      color: var(--quiet);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .65s var(--ease), transform .65s var(--ease); }
+    [data-reveal].is-visible { opacity: 1; transform: none; }
+
+    @media (max-width: 980px) {
+      .nav-links, .nav-actions .secondary { display: none; }
+      .menu-toggle { display: block; }
+      .mobile-panel.is-open { display: block; }
+      .hero { min-height: auto; }
+      .hero-grid, .section-head, .process, .about-band, .contact-grid { grid-template-columns: 1fr; }
+      .mission-control { min-height: 470px; }
+      .stats, .logo-strip { grid-template-columns: repeat(2, 1fr); }
+      .cards, .work-grid, .pricing-grid, .footer-grid { grid-template-columns: 1fr; }
+      .price-card p { min-height: auto; }
+    }
+
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 28px, 1180px); }
+      .nav { min-height: 68px; }
+      .nav-actions .primary { display: none; }
+      .mobile-panel { inset: 68px 14px auto; }
+      h1 { font-size: clamp(48px, 17vw, 72px); }
+      .hero { padding-top: 104px; }
+      .hero-actions .btn { width: 100%; }
+      .mission-control { min-height: 430px; }
+      .signal-card { width: calc(100% - 28px); left: 14px; right: 14px; }
+      .signal-card.one { top: 64px; }
+      .signal-card.two { top: 160px; }
+      .signal-card.three { bottom: 92px; }
+      .signal-card.four { display: none; }
+      .orbit { inset: 116px 36px 104px; }
+      .orbit.two { inset: 148px 72px 136px; }
+      .stats, .logo-strip, .principles { grid-template-columns: 1fr; }
+      .contact-row { display: grid; }
+      .chatbot { display: none; }
+      .zaha-chat { right: 12px; bottom: 12px; }
+      .zaha-panel {
+        position: fixed;
+        inset: auto 10px 86px 10px;
+        width: auto;
+        height: min(610px, calc(100svh - 104px));
+        transform-origin: bottom center;
+      }
+      .zaha-fab { width: 58px; height: 58px; border-radius: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+      [data-reveal] { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="shell nav">
+      <a class="brand" href="#hero" aria-label="AI Lab home"><span class="brand-mark">AI</span><span>AI Lab</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#services">Services</a>
+        <a href="#process">Process</a>
+        <a href="#work">Work</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn secondary" href="#work">View cases</a>
+        <a class="btn primary" href="#contact">Book a strategy call</a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-panel" id="mobilePanel" aria-label="Mobile navigation">
+    <a href="#services">Services</a>
+    <a href="#process">Process</a>
+    <a href="#work">Work</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <main id="main">
+    <section class="hero" id="hero">
+      <div class="shell">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow" data-reveal>Production AI agents for critical work</span>
+            <h1 data-reveal>Agents that operate like elite teams.</h1>
+            <p class="lead" data-reveal>AI Lab turns high-friction workflows into reliable agentic systems: grounded in your data, connected to your tools, measured by evals, and shipped with human oversight where it matters.</p>
+            <div class="hero-actions" data-reveal>
+              <a class="btn primary" href="#contact">Book a strategy call</a>
+              <a class="btn secondary" href="#process">See how we ship</a>
+            </div>
+            <div class="hero-proof" aria-label="Trust signals" data-reveal>
+              <span class="proof-pill">SOC2-ready architecture</span>
+              <span class="proof-pill">Model-agnostic stack</span>
+              <span class="proof-pill">Evals before launch</span>
+            </div>
+          </div>
+
+          <div class="mission-control" aria-label="Agent operations interface preview" data-reveal>
+            <div class="terminal-bar">
+              <span class="window-dots"><i></i><i></i><i></i></span>
+              <span>agent.ops/live</span>
+            </div>
+            <div class="orbit"></div>
+            <div class="orbit two"></div>
+            <div class="core">AI LAB</div>
+            <div class="signal-card one">
+              <b>Invoice triage</b>
+              <span>423 exceptions resolved today</span>
+              <div class="meter"><i style="--w: 86%"></i></div>
+            </div>
+            <div class="signal-card two">
+              <b>Support routing</b>
+              <span>92% answer confidence</span>
+              <div class="meter"><i style="--w: 92%"></i></div>
+            </div>
+            <div class="signal-card three">
+              <b>Human review</b>
+              <span>7 tasks escalated with context</span>
+              <div class="meter"><i style="--w: 24%"></i></div>
+            </div>
+            <div class="signal-card four">
+              <b>Eval suite</b>
+              <span>98.4% release gate passed</span>
+              <div class="meter"><i style="--w: 98%"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats" data-reveal>
+          <div class="stat"><strong>40+</strong><span>agents shipped into live operations</span></div>
+          <div class="stat"><strong>3.2M</strong><span>monthly tasks automated across clients</span></div>
+          <div class="stat"><strong>98%</strong><span>target eval pass rate before launch</span></div>
+          <div class="stat"><strong>6 wk</strong><span>average path to first production release</span></div>
+        </div>
+
+        <div class="logo-strip" aria-label="Example operating environments" data-reveal>
+          <div class="logo">Zendesk</div>
+          <div class="logo">Slack</div>
+          <div class="logo">Salesforce</div>
+          <div class="logo">Snowflake</div>
+          <div class="logo">Vercel</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="services">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-reveal>Capabilities</span>
+            <h2 data-reveal>Everything required to ship agents people trust.</h2>
+          </div>
+          <p class="lead" data-reveal>We do not stop at prototypes. Every build includes workflow design, product-grade UX, integrations, observability, evals, and handoff.</p>
+        </div>
+        <div class="cards">
+          <article class="card" data-reveal>
+            <span class="card-index">01</span>
+            <h3>Workflow intelligence</h3>
+            <p>We map the operational system, isolate high-value decisions, and define the agent boundary before writing code.</p>
+            <ul><li>ROI model</li><li>Risk map</li><li>Launch criteria</li></ul>
+          </article>
+          <article class="card" data-reveal>
+            <span class="card-index">02</span>
+            <h3>Production agents</h3>
+            <p>Agents that reason over tools, retrieve context, execute actions, and escalate gracefully when confidence drops.</p>
+            <ul><li>Tool calling</li><li>Memory and RAG</li><li>Human-in-loop</li></ul>
+          </article>
+          <article class="card" data-reveal>
+            <span class="card-index">03</span>
+            <h3>Eval infrastructure</h3>
+            <p>Test harnesses, release gates, traces, and dashboards that turn agent quality into an engineering discipline.</p>
+            <ul><li>Golden datasets</li><li>Regression suites</li><li>Tracing</li></ul>
+          </article>
+          <article class="card" data-reveal>
+            <span class="card-index">04</span>
+            <h3>Enterprise integrations</h3>
+            <p>We connect agents to the systems where work actually happens without forcing teams into another dashboard.</p>
+            <ul><li>CRM and support</li><li>Data warehouse</li><li>Internal APIs</li></ul>
+          </article>
+          <article class="card" data-reveal>
+            <span class="card-index">05</span>
+            <h3>Interface design</h3>
+            <p>Operator experiences that make agent behavior legible, controllable, and safe for repeated use.</p>
+            <ul><li>Review queues</li><li>Approvals</li><li>Admin controls</li></ul>
+          </article>
+          <article class="card" data-reveal>
+            <span class="card-index">06</span>
+            <h3>Launch and enablement</h3>
+            <p>Your team leaves with ownership: documentation, runbooks, training, and clear paths for iteration.</p>
+            <ul><li>Deployment</li><li>Runbooks</li><li>Team handoff</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compact divider" id="process">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-reveal>Delivery model</span>
+            <h2 data-reveal>Fast enough for momentum. Rigorous enough for production.</h2>
+          </div>
+          <p class="lead" data-reveal>We combine senior product strategy with disciplined agent engineering so the first release is useful, measurable, and safe to expand.</p>
+        </div>
+        <div class="process">
+          <div class="process-visual" role="img" aria-label="Abstract AI hardware and trace visualization"></div>
+          <div class="steps">
+            <div class="step" data-reveal><span>WEEK 01</span><h3>Workflow audit</h3><p>Interview operators, inspect data paths, quantify leakage, and pick the highest-leverage workflow.</p></div>
+            <div class="step" data-reveal><span>WEEK 02</span><h3>Prototype with evals</h3><p>Build a thin vertical slice, create test data, and prove the agent can clear a measurable quality bar.</p></div>
+            <div class="step" data-reveal><span>WEEK 03-06</span><h3>Production build</h3><p>Integrate with your stack, add approvals and fallbacks, instrument traces, and harden the release.</p></div>
+            <div class="step" data-reveal><span>LAUNCH</span><h3>Operate and improve</h3><p>Ship with runbooks, monitoring, and a roadmap for expanding from one workflow to an operating layer.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="work">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-reveal>Selected outcomes</span>
+            <h2 data-reveal>Designed around measurable business impact.</h2>
+          </div>
+          <p class="lead" data-reveal>Use cases are anonymized, but the operating patterns are real: support, finance, logistics, and internal operations.</p>
+        </div>
+        <div class="work-grid">
+          <article class="case" data-reveal>
+            <div class="case-media"><img loading="lazy" src="https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=900&q=72" alt="Support operations team reviewing AI workflows"></div>
+            <div class="case-body">
+              <div class="tags"><span class="tag">Support</span><span class="tag">Routing</span></div>
+              <h3>Autonomous ticket resolution</h3>
+              <p>Agent triages inbound requests, retrieves customer context, drafts replies, and closes safe cases across Zendesk and Slack.</p>
+              <div class="impact"><b>92%</b><span>faster first response</span></div>
+            </div>
+          </article>
+          <article class="case" data-reveal>
+            <div class="case-media"><img loading="lazy" src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=72" alt="Financial analytics dashboard used by AI agents"></div>
+            <div class="case-body">
+              <div class="tags"><span class="tag">Finance</span><span class="tag">RAG</span></div>
+              <h3>Cited financial memo engine</h3>
+              <p>Grounded research agent reads filings, reconciles source data, and produces analyst-ready memos with citations.</p>
+              <div class="impact"><b>40x</b><span>faster memo turnaround</span></div>
+            </div>
+          </article>
+          <article class="case" data-reveal>
+            <div class="case-media"><img loading="lazy" src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=72" alt="Logistics warehouse with automated operations"></div>
+            <div class="case-body">
+              <div class="tags"><span class="tag">Logistics</span><span class="tag">Ops</span></div>
+              <h3>Carrier orchestration layer</h3>
+              <p>Agents monitor shipments, predict delays, escalate exceptions, and recommend reroutes across carrier systems.</p>
+              <div class="impact"><b>18%</b><span>lower delay rate</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compact divider" id="pricing">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-reveal>Engagements</span>
+            <h2 data-reveal>Choose the right level of force.</h2>
+          </div>
+          <p class="lead" data-reveal>Start with a focused sprint or bring us in as your agentic systems team. Every path is scoped around business outcomes.</p>
+        </div>
+        <div class="pricing-grid">
+          <article class="price-card" data-reveal>
+            <h3>Discovery Sprint</h3>
+            <p>For teams that need a fast answer on where agents can create real ROI.</p>
+            <div class="price"><strong>$12k</strong><span>2 weeks, fixed scope</span></div>
+            <a class="btn secondary full" href="#contact">Book a sprint</a>
+            <ul><li>Workflow audit and ROI model</li><li>One working prototype</li><li>Architecture recommendation</li><li>Go or no-go roadmap</li></ul>
+          </article>
+          <article class="price-card featured" data-reveal>
+            <span class="flag">Best fit</span>
+            <h3>Production Build</h3>
+            <p>For teams ready to ship a hardened agent into a high-value workflow.</p>
+            <div class="price"><strong>from $45k</strong><span>4-8 weeks, launch-ready</span></div>
+            <a class="btn primary full" href="#contact">Start a build</a>
+            <ul><li>Production agent and integrations</li><li>Evals, tracing, and release gates</li><li>Operator UX and approvals</li><li>Deployment and 30-day support</li></ul>
+          </article>
+          <article class="price-card" data-reveal>
+            <h3>Embedded Studio</h3>
+            <p>For leaders building a portfolio of agents across multiple teams.</p>
+            <div class="price"><strong>custom</strong><span>quarterly partnership</span></div>
+            <a class="btn secondary full" href="#contact">Discuss roadmap</a>
+            <ul><li>Dedicated senior team</li><li>Multi-agent roadmap</li><li>Continuous eval improvement</li><li>Enablement and governance</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="shell about-band">
+        <div class="about-panel" data-reveal>
+          <img loading="lazy" src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=1100&q=72" alt="Engineers working in a modern AI lab environment">
+          <div class="caption">Senior product, design, and engineering - one accountable studio.</div>
+        </div>
+        <div>
+          <span class="eyebrow" data-reveal>Why AI Lab</span>
+          <h2 data-reveal>Most AI projects fail between demo and deployment.</h2>
+          <p class="lead" style="margin-top: 20px;" data-reveal>We build the missing layer: agent behavior that is observable, interfaces that make risk visible, and delivery systems that turn experiments into operating leverage.</p>
+          <div class="principles" data-reveal>
+            <div class="principle"><b>Reliability is the product</b><span>We define release gates before launch.</span></div>
+            <div class="principle"><b>Design for operators</b><span>Control, context, and confidence are first-class.</span></div>
+            <div class="principle"><b>Use your stack</b><span>No unnecessary platform lock-in.</span></div>
+            <div class="principle"><b>Leave you stronger</b><span>Runbooks, docs, and handoff included.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compact divider" id="faq">
+      <div class="shell">
+        <div style="text-align:center; margin-bottom:38px;">
+          <span class="eyebrow" data-reveal>FAQ</span>
+          <h2 style="margin-top:16px;" data-reveal>Objections, answered.</h2>
+        </div>
+        <div class="faq" data-reveal>
+          <details>
+            <summary>How quickly can you ship something useful?</summary>
+            <p>Most projects produce a working vertical slice in the first two weeks and a production release in 4-8 weeks, depending on integrations, data access, and approval requirements.</p>
+          </details>
+          <details>
+            <summary>Do we own the code?</summary>
+            <p>Yes. The code, eval datasets, documentation, and deployment artifacts are handed over. We can continue operating with you, but we do not make dependency the business model.</p>
+          </details>
+          <details>
+            <summary>Which model providers do you use?</summary>
+            <p>We are model-agnostic. We select based on task quality, latency, cost, privacy, and your existing stack, including frontier APIs and open models when appropriate.</p>
+          </details>
+          <details>
+            <summary>What makes an agent safe enough for production?</summary>
+            <p>Clear scope, constrained tools, eval gates, traceability, fallback behavior, and human review for decisions with material risk. Reliability is designed into the workflow, not added at the end.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="shell contact-grid">
+        <div class="contact-card" data-reveal>
+          <span class="eyebrow">Start here</span>
+          <h2 style="margin-top:16px;">Bring us the workflow that should not still be manual.</h2>
+          <p class="lead">Send the short version. We will reply with the highest-leverage agent opportunity, likely risks, and the fastest path to validate it.</p>
+          <div class="contact-list">
+            <div class="contact-row"><span>Email</span><a href="mailto:hello@ailab.studio">hello@ailab.studio</a></div>
+            <div class="contact-row"><span>Response</span><span>Within 1 business day</span></div>
+            <div class="contact-row"><span>Best fit</span><span>Ops, support, finance, internal tools</span></div>
+          </div>
+        </div>
+        <div data-reveal>
+          <form class="form" id="leadForm" novalidate>
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" autocomplete="name" required placeholder="Jane Doe">
+              <small>Please enter your name.</small>
+            </div>
+            <div class="field">
+              <label for="email">Work email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required placeholder="jane@company.com">
+              <small>Please enter a valid work email.</small>
+            </div>
+            <div class="field">
+              <label for="budget">Engagement fit</label>
+              <select id="budget" name="budget">
+                <option>Discovery Sprint</option>
+                <option>Production Build</option>
+                <option>Embedded Studio</option>
+                <option>Not sure yet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="workflow">Workflow to automate</label>
+              <textarea id="workflow" name="workflow" required placeholder="Example: support escalations, invoice review, sales research, logistics exceptions..."></textarea>
+              <small>Please describe the workflow.</small>
+            </div>
+            <button class="btn primary full" type="submit">Send project brief</button>
+          </form>
+          <div class="success" id="successMessage" role="status">Brief received. We will reply within 1 business day.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="zaha-chat" id="zahaChat" aria-label="Zaha AI assistant">
+    <section class="zaha-panel" id="zahaPanel" aria-live="polite" aria-label="Chat with Zaha">
+      <div class="zaha-head">
+        <div class="zaha-id">
+          <div class="zaha-avatar" aria-hidden="true">ZA</div>
+          <div>
+            <strong>Zaha</strong>
+            <span>AI concierge online</span>
+          </div>
+        </div>
+        <button class="zaha-close" id="zahaClose" type="button" aria-label="Close Zaha chat">x</button>
+      </div>
+      <div class="zaha-messages" id="zahaMessages"></div>
+      <div class="zaha-quick" id="zahaQuick" aria-label="Suggested questions">
+        <button class="zaha-chip" type="button" data-prompt="What can AI Lab build for us?">Services</button>
+        <button class="zaha-chip" type="button" data-prompt="How much does a production build cost?">Pricing</button>
+        <button class="zaha-chip" type="button" data-prompt="How quickly can you launch an agent?">Timeline</button>
+        <button class="zaha-chip" type="button" data-prompt="I want to book a strategy call.">Book a call</button>
+      </div>
+      <form class="zaha-form" id="zahaForm">
+        <input class="zaha-input" id="zahaInput" type="text" autocomplete="off" placeholder="Ask Zaha in English, Arabic, or French..." aria-label="Message Zaha">
+        <button class="zaha-send" type="submit" aria-label="Send message">→</button>
+      </form>
+    </section>
+    <button class="zaha-fab" id="zahaFab" type="button" aria-label="Open Zaha AI assistant" aria-expanded="false">
+      <span class="zaha-badge" aria-hidden="true">1</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M12 2.5l1.9 6.1 6.1 1.9-6.1 1.9L12 18.5l-1.9-6.1L4 10.5l6.1-1.9L12 2.5z"/>
+        <path fill="currentColor" opacity=".72" d="M18.4 14.4l.8 2.4 2.3.8-2.3.8-.8 2.3-.8-2.3-2.4-.8 2.4-.8.8-2.4zM5.5 15.3l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6.6-1.7z"/>
+      </svg>
+    </button>
+  </aside>
+
+  <footer class="footer">
+    <div class="shell">
+      <div class="footer-grid">
+        <div>
+          <h2>Agents worth trusting.</h2>
+        </div>
+        <div class="footer-col">
+          <b>Navigate</b>
+          <a href="#services">Services</a>
+          <a href="#process">Process</a>
+          <a href="#work">Work</a>
+          <a href="#pricing">Pricing</a>
+        </div>
+        <div class="footer-col">
+          <b>Connect</b>
+          <a href="mailto:hello@ailab.studio">Email</a>
+          <a href="#contact">Project brief</a>
+          <a href="#faq">FAQ</a>
+        </div>
+      </div>
+      <div class="footer-base">
+        <span>Copyright <span id="year"></span> AI Lab Studio</span>
+        <span>Production agentic systems for ambitious teams</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var header = document.getElementById("siteHeader");
+      var menuToggle = document.getElementById("menuToggle");
+      var mobilePanel = document.getElementById("mobilePanel");
+      var year = document.getElementById("year");
+      var form = document.getElementById("leadForm");
+      var success = document.getElementById("successMessage");
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (year) year.textContent = new Date().getFullYear();
+
+      function setHeader() {
+        header.classList.toggle("is-scrolled", window.scrollY > 8);
+      }
+
+      setHeader();
+      window.addEventListener("scroll", setHeader, { passive: true });
+
+      function closeMenu() {
+        mobilePanel.classList.remove("is-open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open menu");
+      }
+
+      menuToggle.addEventListener("click", function () {
+        var isOpen = mobilePanel.classList.toggle("is-open");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+      });
+
+      mobilePanel.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", closeMenu);
+      });
+
+      if (reduceMotion) {
+        document.querySelectorAll("[data-reveal]").forEach(function (el) {
+          el.classList.add("is-visible");
+        });
+      } else {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: .14, rootMargin: "0px 0px -40px" });
+
+        document.querySelectorAll("[data-reveal]").forEach(function (el) {
+          observer.observe(el);
+        });
+      }
+
+      function validateField(field) {
+        var control = field.querySelector("input, textarea");
+        if (!control || !control.required) return true;
+        var value = control.value.trim();
+        var valid = value.length > 0;
+        if (valid && control.type === "email") {
+          valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value);
+        }
+        field.classList.toggle("invalid", !valid);
+        return valid;
+      }
+
+      if (form) {
+        form.querySelectorAll("input, textarea").forEach(function (control) {
+          control.addEventListener("input", function () {
+            validateField(control.closest(".field"));
+          });
+        });
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var valid = true;
+          form.querySelectorAll(".field").forEach(function (field) {
+            if (!validateField(field)) valid = false;
+          });
+          if (!valid) {
+            var firstInvalid = form.querySelector(".invalid input, .invalid textarea");
+            if (firstInvalid) firstInvalid.focus();
+            return;
+          }
+          form.style.display = "none";
+          success.style.display = "block";
+        });
+      }
+
+      var zahaChat = document.getElementById("zahaChat");
+      var zahaFab = document.getElementById("zahaFab");
+      var zahaClose = document.getElementById("zahaClose");
+      var zahaMessages = document.getElementById("zahaMessages");
+      var zahaForm = document.getElementById("zahaForm");
+      var zahaInput = document.getElementById("zahaInput");
+      var zahaQuick = document.getElementById("zahaQuick");
+      var zahaGreeted = false;
+      var zahaBusy = false;
+
+      var zahaCopy = {
+        en: {
+          greeting: "Hi, I am Zaha. I can help you understand AI Lab services, pricing, timelines, and the best next step for your workflow.",
+          services: "AI Lab builds production AI agents for real operational work: workflow intelligence, RAG and knowledge systems, tool-using agents, eval infrastructure, operator interfaces, and launch support. Tell me the workflow and I will suggest the strongest starting point.",
+          pricing: "Most teams start with a $12k Discovery Sprint. Production Builds start from $45k, and embedded studio partnerships are custom. The right fit depends on workflow complexity, integrations, data access, and risk level.",
+          timeline: "A useful vertical slice usually appears in the first 2 weeks. A production-ready agent typically takes 4 to 8 weeks once data access, integrations, and approval paths are clear.",
+          contact: "The fastest path is to send a project brief through the contact form or email hello@ailab.studio. Include the workflow, tools involved, current volume, and what success would look like.",
+          trust: "Zaha's view: production agents need narrow scope, strong evals, traceability, constrained tools, and human review for high-risk actions. That is exactly how AI Lab frames launches.",
+          language: "Yes. I can speak English, Arabic, and French, and I will reply in the language you use.",
+          thanks: "You are welcome. If you share the workflow you want to automate, I can help shape a crisp brief for AI Lab.",
+          fallback: "I can help with services, pricing, launch timelines, reliability, or booking a call. What would you like to explore?"
+        },
+        ar: {
+          greeting: "مرحباً، أنا زها. أستطيع مساعدتك في فهم خدمات AI Lab والأسعار والمدة الزمنية وأفضل خطوة لتحويل سير العمل لديك إلى وكيل ذكي.",
+          services: "تبني AI Lab وكلاء ذكاء اصطناعي للإنتاج الفعلي: تحليل سير العمل، أنظمة المعرفة وRAG، وكلاء يستخدمون الأدوات، اختبارات الجودة، واجهات للمشغلين، ودعم الإطلاق. أخبرني بسير العمل وسأقترح نقطة البداية الأقوى.",
+          pricing: "غالباً تبدأ الفرق بجلسة Discovery Sprint بقيمة 12 ألف دولار. مشاريع Production Build تبدأ من 45 ألف دولار، والشراكات المستمرة تكون مخصصة. الاختيار يعتمد على تعقيد سير العمل والتكاملات والبيانات ومستوى المخاطر.",
+          timeline: "عادة يظهر نموذج عملي خلال أول أسبوعين. الوكيل الجاهز للإنتاج يحتاج غالباً من 4 إلى 8 أسابيع بعد وضوح البيانات والتكاملات ومسار الموافقات.",
+          contact: "أسرع طريقة هي إرسال موجز المشروع من نموذج التواصل أو عبر hello@ailab.studio. اذكر سير العمل، الأدوات المستخدمة، حجم العمل الحالي، ومعنى النجاح بالنسبة لك.",
+          trust: "رأيي كزها: الوكيل الجاهز للإنتاج يحتاج نطاقاً واضحاً، اختبارات جودة قوية، تتبعاً كاملاً، أدوات محددة، ومراجعة بشرية للقرارات الحساسة. هذا هو أسلوب AI Lab في الإطلاق.",
+          language: "نعم. أستطيع التحدث بالعربية والإنجليزية والفرنسية، وسأرد باللغة التي تستخدمها.",
+          thanks: "على الرحب والسعة. إذا شاركتني سير العمل الذي تريد أتمتته، أستطيع مساعدتك في صياغة موجز واضح لفريق AI Lab.",
+          fallback: "أستطيع مساعدتك في الخدمات، الأسعار، مدة الإطلاق، الموثوقية، أو حجز مكالمة. ما الذي تود استكشافه؟"
+        },
+        fr: {
+          greeting: "Bonjour, je suis Zaha. Je peux vous aider à comprendre les services d'AI Lab, les prix, les délais et la meilleure prochaine étape pour votre workflow.",
+          services: "AI Lab conçoit des agents IA de production pour le travail opérationnel réel : analyse des workflows, RAG et systèmes de connaissance, agents connectés aux outils, infrastructure d'évaluation, interfaces opérateur et accompagnement au lancement.",
+          pricing: "La plupart des équipes commencent par un Discovery Sprint à 12 k$. Les Production Builds commencent à 45 k$, et les partenariats embedded sont sur mesure. Le bon format dépend de la complexité, des intégrations, des données et du niveau de risque.",
+          timeline: "Une première tranche utile arrive souvent en 2 semaines. Un agent prêt pour la production prend généralement 4 à 8 semaines une fois les données, intégrations et validations clarifiées.",
+          contact: "Le plus simple est d'envoyer un brief via le formulaire de contact ou à hello@ailab.studio. Incluez le workflow, les outils concernés, le volume actuel et votre définition du succès.",
+          trust: "Mon avis de Zaha : un agent de production doit avoir un périmètre clair, des évaluations solides, de la traçabilité, des outils contraints et une revue humaine pour les actions sensibles. C'est précisément l'approche d'AI Lab.",
+          language: "Oui. Je parle français, anglais et arabe, et je réponds dans la langue que vous utilisez.",
+          thanks: "Avec plaisir. Si vous partagez le workflow à automatiser, je peux vous aider à formuler un brief clair pour AI Lab.",
+          fallback: "Je peux vous aider sur les services, les prix, les délais, la fiabilité ou la prise de contact. Que souhaitez-vous explorer ?"
+        }
+      };
+
+      function zahaLang(text) {
+        var lower = text.toLowerCase();
+        if (/[\u0600-\u06ff]/.test(text)) return "ar";
+        if (/[àâçéèêëîïôùûüÿœ]|bonjour|salut|merci|prix|co[uû]t|combien|d[eé]lai|service|rendez-vous|projet|fran[cç]ais/.test(lower)) return "fr";
+        return "en";
+      }
+
+      function zahaIntent(text) {
+        var q = text.toLowerCase();
+        if (/[\u0600-\u06ff]/.test(text)) {
+          if (/سعر|تكلفة|كم|ميزانية|باقة|الدفع/.test(text)) return "pricing";
+          if (/مدة|وقت|متى|أسابيع|إطلاق|سرعة/.test(text)) return "timeline";
+          if (/تواصل|حجز|مكالمة|بريد|اتصال|موعد/.test(text)) return "contact";
+          if (/لغة|عربي|انجليزي|إنجليزي|فرنسي/.test(text)) return "language";
+          if (/ثقة|موثوق|أمان|مخاطر|اختبار|جودة/.test(text)) return "trust";
+          if (/شكرا|شكراً|ممتاز|تمام/.test(text)) return "thanks";
+          if (/خدمات|تبنون|تعملون|وكيل|أتمتة|ذكاء|سير العمل/.test(text)) return "services";
+          return "fallback";
+        }
+        if (/price|pricing|cost|budget|how much|retainer|sprint|build|prix|co[uû]t|combien|budget/.test(q)) return "pricing";
+        if (/timeline|how long|fast|launch|weeks|deadline|d[eé]lai|temps|rapid|lancement/.test(q)) return "timeline";
+        if (/contact|book|call|email|demo|meeting|hire|rendez-vous|appel|contacter/.test(q)) return "contact";
+        if (/arabic|english|french|language|langue|fran[cç]ais|arabe|anglais/.test(q)) return "language";
+        if (/safe|trust|reliable|security|risk|eval|quality|fiable|s[eé]cur|risque|qualit[eé]/.test(q)) return "trust";
+        if (/thank|thanks|merci/.test(q)) return "thanks";
+        if (/service|offer|build|agent|automation|rag|workflow|what can|capabil|propose|construire|agent|automatisation/.test(q)) return "services";
+        return "fallback";
+      }
+
+      function zahaAddMessage(text, who, lang) {
+        var msg = document.createElement("div");
+        msg.className = "zaha-msg " + who + (lang === "ar" ? " is-rtl" : "");
+        msg.textContent = text;
+        zahaMessages.appendChild(msg);
+        zahaMessages.scrollTop = zahaMessages.scrollHeight;
+      }
+
+      function zahaTyping() {
+        var typing = document.createElement("div");
+        typing.className = "zaha-msg bot zaha-typing";
+        typing.innerHTML = "<i></i><i></i><i></i>";
+        zahaMessages.appendChild(typing);
+        zahaMessages.scrollTop = zahaMessages.scrollHeight;
+        return typing;
+      }
+
+      function zahaReply(prompt) {
+        if (zahaBusy) return;
+        zahaBusy = true;
+        var lang = zahaLang(prompt);
+        var intent = zahaIntent(prompt);
+        var typing = zahaTyping();
+        var delay = reduceMotion ? 80 : Math.min(900, 420 + prompt.length * 12);
+        window.setTimeout(function () {
+          typing.remove();
+          zahaAddMessage(zahaCopy[lang][intent], "bot", lang);
+          zahaBusy = false;
+        }, delay);
+      }
+
+      function zahaOpen() {
+        zahaChat.classList.add("is-open");
+        zahaFab.setAttribute("aria-expanded", "true");
+        zahaFab.setAttribute("aria-label", "Close Zaha AI assistant");
+        var badge = zahaFab.querySelector(".zaha-badge");
+        if (badge) badge.style.display = "none";
+        if (!zahaGreeted) {
+          zahaGreeted = true;
+          window.setTimeout(function () {
+            zahaAddMessage(zahaCopy.en.greeting, "bot", "en");
+          }, reduceMotion ? 0 : 180);
+        }
+        window.setTimeout(function () { zahaInput.focus(); }, reduceMotion ? 0 : 240);
+      }
+
+      function zahaClosePanel() {
+        zahaChat.classList.remove("is-open");
+        zahaFab.setAttribute("aria-expanded", "false");
+        zahaFab.setAttribute("aria-label", "Open Zaha AI assistant");
+      }
+
+      if (zahaChat && zahaFab && zahaForm) {
+        zahaFab.addEventListener("click", function () {
+          if (zahaChat.classList.contains("is-open")) zahaClosePanel();
+          else zahaOpen();
+        });
+
+        zahaClose.addEventListener("click", zahaClosePanel);
+
+        zahaQuick.addEventListener("click", function (event) {
+          var chip = event.target.closest(".zaha-chip");
+          if (!chip || zahaBusy) return;
+          var prompt = chip.getAttribute("data-prompt") || chip.textContent.trim();
+          var lang = zahaLang(prompt);
+          zahaAddMessage(chip.textContent.trim(), "user", lang);
+          zahaReply(prompt);
+        });
+
+        zahaForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var text = zahaInput.value.trim();
+          if (!text || zahaBusy) return;
+          var lang = zahaLang(text);
+          zahaAddMessage(text, "user", lang);
+          zahaInput.value = "";
+          zahaReply(text);
+        });
+
+        window.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && zahaChat.classList.contains("is-open")) zahaClosePanel();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
